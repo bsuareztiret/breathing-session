@@ -97,14 +97,21 @@ export default function HomePage() {
   }, [theme]);
 
   useEffect(() => {
+    console.log("1. Le composant est monté");
+
     let mounted = true;
 
     const hydrate = async () => {
+      console.log("2. Début de la réhydratation");
+
       try {
         await useRootStore.persist.rehydrate();
+        console.log("3. Réhydratation terminée");
       } catch (error) {
-        console.error("Erreur de réhydratation :", error);
+        console.error("ERREUR réhydratation :", error);
       } finally {
+        console.log("4. Passage de hydrated à true");
+
         if (mounted) {
           setHydrated(true);
         }
