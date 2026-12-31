@@ -97,21 +97,14 @@ export default function HomePage() {
   }, [theme]);
 
   useEffect(() => {
-    console.log("1. Le composant est monté");
-
     let mounted = true;
 
     const hydrate = async () => {
-      console.log("2. Début de la réhydratation");
-
       try {
         await useRootStore.persist.rehydrate();
-        console.log("3. Réhydratation terminée");
       } catch (error) {
         console.error("ERREUR réhydratation :", error);
       } finally {
-        console.log("4. Passage de hydrated à true");
-
         if (mounted) {
           setHydrated(true);
         }
@@ -158,15 +151,33 @@ export default function HomePage() {
   }, []);
 
   // Space is a context-aware shortcut: finish retention or start the next round.
+
   useEffect(() => {
     const handleSpace = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (
+        event.code !== "Space" ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) return;
+
       const target = event.target;
+
       if (target instanceof HTMLElement) {
         const tag = target.tagName;
-        if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(tag) || target.closest('a, [role="button"]')) return;
+        const isShortcutButton = target.closest("[data-space-shortcut]");
+
+        if (
+          target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(tag) ||
+          target.closest("a, [role='button']") ||
+          (tag === "BUTTON" && !isShortcutButton)
+        ) return;
       }
+
       const phase = useRootStore.getState().current?.phase;
+
       if (phase === "training") {
         event.preventDefault();
         useRootStore.getState().finishTraining();
@@ -175,9 +186,11 @@ export default function HomePage() {
         useRootStore.getState().startNextRound();
       }
     };
+
     window.addEventListener("keydown", handleSpace);
     return () => window.removeEventListener("keydown", handleSpace);
   }, []);
+
 
   const bestRetention = useMemo(() => getBestRetention(sessions), [sessions]);
   const totalRounds = useMemo(() => sessions.reduce((sum, session) => sum + session.apneaSession.length, 0), [sessions]);
@@ -297,7 +310,18 @@ export default function HomePage() {
       ) : (
         <section className="panel timer-panel">
           <div className="section-heading">
-            <div><p className="eyebrow">SESSION EN COURS · TOUR {current.currentRound}</p><h2>{getPhaseLabel(current.phase)}</h2></div>
+              <div>
+                <p className="eyebrow">
+                  SESSION EN COURS · TOUR {current.currentRound}
+                </p>
+                <h2>
+                  {current.isLastBreath && current.phase === "warm-up-in"
+                    ? "Dernière inspiration"
+                    : current.isLastBreath && current.phase === "warm-up-out"
+                      ? "Dernière expiration"
+                      : getPhaseLabel(current.phase)}
+                </h2>
+              </div>
             <button className="subtle-button" onClick={() => { if (window.confirm("Interrompre et enregistrer cette session ?")) interruptSession(); }}>Interrompre</button>
           </div>
           {(current.phase === "warm-up-in" || current.phase === "warm-up-out" || current.phase === "paused" || current.phase === "training" || current.phase === "recovery-inhale" || current.phase === "recovery-hold" || current.phase === "round-complete") && (
@@ -320,7 +344,9 @@ export default function HomePage() {
           </div>
           <p className="phase-caption">
             {current.phase === "warm-up-in" || current.phase === "warm-up-out"
-              ? `Respiration ${current.currentBreath} / ${current.session.sessionConfig.warmUpRep}`
+              ? current.isLastBreath
+              ? "Dernière respiration. Prépare-toi tranquillement à la rétention."
+              : `Respiration ${current.currentBreath} / ${current.session.sessionConfig.warmUpRep}`
               : current.phase === "training" ? "Termine la rétention quand tu le souhaites. Ne cherche pas à battre un record."
               : current.phase === "recovery-inhale" ? "Inspiration de récupération — tu peux passer cette phase à tout moment."
               : current.phase === "recovery-hold" ? "Récupération — ne force pas et arrête si tu ressens un malaise."
@@ -329,7 +355,17 @@ export default function HomePage() {
               : ""}
           </p>
           <div className="progress-meta">
-            <span>{current.phase === "warm-up-in" || current.phase === "warm-up-out" ? (current.phase === "warm-up-in" ? "IN" : "OUT") : getPhaseLabel(current.phase)}</span>
+              <span>
+                {current.isLastBreath && current.phase === "warm-up-in"
+                  ? "DERNIÈRE INSPIRATION"
+                  : current.isLastBreath && current.phase === "warm-up-out"
+                  ? "DERNIÈRE EXPIRATION"
+                  : current.phase === "warm-up-in"
+                  ? "IN"
+                  : current.phase === "warm-up-out"
+                  ? "OUT"
+                  : getPhaseLabel(current.phase)}
+            </span>
             <span>{current.session.sessionConfig.warmUpSpeed === "fast" ? "FAST" : "SLOW"}</span>
           </div>
           <div className="progress-track"><div className="progress-fill" style={{ width: `${current.phase === "warm-up-in" || current.phase === "warm-up-out" ? (current.currentBreath / current.session.sessionConfig.warmUpRep) * 100 : current.phase === "round-complete" ? 100 : 0}%` }}/></div>
@@ -337,11 +373,27 @@ export default function HomePage() {
           <div className="timer-actions">
             {(current.phase === "warm-up-in" || current.phase === "warm-up-out") && <button className="secondary-button" onClick={pauseWarmup}>Pause</button>}
             {current.phase === "paused" && <button className="primary-button" onClick={resumeWarmup}>Reprendre</button>}
-            {current.phase === "training" && <button className="primary-button" onClick={finishTraining}>Terminer la rétention <kbd className="shortcut-key">Espace</kbd></button>}
+            {current.phase === "training" &&
+                <button
+                  data-space-shortcut
+                  className="primary-button"
+                  onClick={finishTraining}
+                >
+                  Terminer la rétention
+                  <kbd className="shortcut-key">
+                    Espace
+                  </kbd>
+                </button>}
             {(current.phase === "recovery-inhale" || current.phase === "recovery-hold") && <button className="secondary-button" onClick={skipRecovery}>Passer la récupération</button>}
             {current.phase === "round-complete" && <>
               <button className="secondary-button" onClick={finishSession}>Terminer la session</button>
-              <button className="primary-button" onClick={startNextRound}>Nouveau tour <kbd className="shortcut-key">Espace</kbd></button>
+              <button
+                data-space-shortcut
+                className="primary-button"
+                onClick={startNextRound}
+              >
+                Nouveau tour <kbd className="shortcut-key">Espace</kbd>
+              </button>
             </>}
           </div>
           <p className="round-summary">{current.session.apneaSession.length} rétention(s) enregistrée(s) dans cette session.</p>

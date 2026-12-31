@@ -55,6 +55,7 @@ export type BreathingTimerState = {
   session: APNEA_SESSION;
   currentRound: number;
   currentBreath: number;
+  isLastBreath: boolean;
   phaseStartedAt: number | null;
   phaseDurationMs: number | null;
   retentionStartedAt: number | null;

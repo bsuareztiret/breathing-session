@@ -39,6 +39,7 @@ export function createApneaSession(config: BreathingConfig, now = Date.now()): B
     session,
     currentRound: 0,
     currentBreath: 0,
+    isLastBreath: false,
     phaseStartedAt: null,
     phaseDurationMs: null,
     retentionStartedAt: null,
@@ -56,6 +57,7 @@ export function startRound(state: BreathingTimerState, now = Date.now()): Breath
     phase: "warm-up-in",
     currentRound: state.phase === "round-complete" ? state.currentRound + 1 : 1,
     currentBreath: 1,
+    isLastBreath: state.session.sessionConfig.warmUpRep === 1,
     phaseStartedAt: now,
     phaseDurationMs: speedMs,
     retentionStartedAt: null,
@@ -99,15 +101,19 @@ export function advanceTimer(state: BreathingTimerState, now = Date.now()): Brea
         next = {
           ...next,
           phase: "training",
+          isLastBreath: false,
           phaseStartedAt: null,
           phaseDurationMs: null,
           retentionStartedAt: boundary,
         };
       } else {
+        const nextBreath = next.currentBreath + 1;
+
         next = {
           ...next,
           phase: "warm-up-in",
-          currentBreath: next.currentBreath + 1,
+          currentBreath: nextBreath,
+          isLastBreath: nextBreath === next.session.sessionConfig.warmUpRep,
           phaseStartedAt: boundary,
           phaseDurationMs: getWarmupSpeedMs(next.session.sessionConfig.warmUpSpeed),
         };
