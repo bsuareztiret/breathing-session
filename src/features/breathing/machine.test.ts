@@ -11,7 +11,7 @@ import {
 } from "./machine";
 import { migrateLegacyExport } from "./migration";
 
-describe("Chronos Apnea timer machine", () => {
+describe("Breathing Session timer machine", () => {
   it("uses the historical fast rhythm and enters retention after the selected breaths", () => {
     let state = createApneaSession({ warmUpRep: 1, warmUpSpeed: "fast" }, 1_000);
     state = startRound(state, 1_000);

@@ -378,7 +378,7 @@ export default function HomePage() {
         <p className="storage-note">Les sessions restent dans le stockage local de ce navigateur. Elles ne sont ni synchronisées ni envoyées à un serveur. Pense à exporter régulièrement une copie JSON.</p>
       </section>
 
-      <footer className="footer-note">Chronos Apnea · Outil personnel de suivi, sans objectif de performance.</footer>
+      <footer className="footer-note">Breathing Session · Outil personnel de suivi, sans objectif de performance.</footer>
     </main>
   );
 }

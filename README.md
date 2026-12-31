@@ -1,4 +1,4 @@
-# Chronos Apnea
+# Breathing Session
 
 Réinitialisation du projet historique sur une base Next.js moderne, statique et TypeScript.
 
