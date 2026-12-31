@@ -98,10 +98,24 @@ export default function HomePage() {
 
   useEffect(() => {
     let mounted = true;
-    useRootStore.persist.rehydrate().finally(() => {
-      if (mounted) setHydrated(true);
-    });
-    return () => { mounted = false; };
+
+    const hydrate = async () => {
+      try {
+        await useRootStore.persist.rehydrate();
+      } catch (error) {
+        console.error("Erreur de réhydratation :", error);
+      } finally {
+        if (mounted) {
+          setHydrated(true);
+        }
+      }
+    };
+
+    void hydrate();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -196,7 +210,7 @@ export default function HomePage() {
   };
 
   if (!hydrated) {
-    return <main className="page"><p className="muted">Chargement de Chronos Apnea…</p></main>;
+    return <main className="page"><p className="muted">Chargement de Breathing Session…</p></main>;
   }
 
   return (
