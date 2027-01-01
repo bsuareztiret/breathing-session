@@ -276,12 +276,12 @@ export default function HomePage() {
               <div className="choice-row">
                 <label className={settings.warmUpSpeed === "fast" ? "choice selected" : "choice"}>
                   <input type="radio" name="speed" checked={settings.warmUpSpeed === "fast"} onChange={() => setSettings({ ...settings, warmUpSpeed: "fast" })}/>
-                  <strong>Fast</strong>
+                  <strong>Rapide</strong>
                   {/*<span>2,68 s / phase</span>*/}
                 </label>
                 <label className={settings.warmUpSpeed === "slow" ? "choice selected" : "choice"}>
                   <input type="radio" name="speed" checked={settings.warmUpSpeed === "slow"} onChange={() => setSettings({ ...settings, warmUpSpeed: "slow" })}/>
-                  <strong>Slow</strong>
+                  <strong>Lent</strong>
                   {/*<span>3,64 s / phase</span>*/}
                 </label>
               </div>
@@ -366,7 +366,7 @@ export default function HomePage() {
                   ? "OUT"
                   : getPhaseLabel(current.phase)}
             </span>
-            <span>{current.session.sessionConfig.warmUpSpeed === "fast" ? "FAST" : "SLOW"}</span>
+            <span>{current.session.sessionConfig.warmUpSpeed === "fast" ? "RAPIDE" : "LENT"}</span>
           </div>
           <div className="progress-track"><div className="progress-fill" style={{ width: `${current.phase === "warm-up-in" || current.phase === "warm-up-out" ? (current.currentBreath / current.session.sessionConfig.warmUpRep) * 100 : current.phase === "round-complete" ? 100 : 0}%` }}/></div>
 
@@ -414,7 +414,7 @@ export default function HomePage() {
             {sessions.map((session) => (
               <article className="history-item" key={session.id}>
                 <div className="history-title">
-                  <div><strong>{new Date(session.sessionDate).toLocaleString("fr-BE", { dateStyle: "medium", timeStyle: "short" })}</strong><span>{session.sessionConfig.warmUpRep} respirations · {session.sessionConfig.warmUpSpeed.toUpperCase()}</span></div>
+                  <div><strong>{new Date(session.sessionDate).toLocaleString("fr-BE", { dateStyle: "medium", timeStyle: "short" })}</strong><span>{session.sessionConfig.warmUpRep} respirations · {session.sessionConfig.warmUpSpeed.toUpperCase() === "FAST" ? "RAPIDE" : "LENT"}</span></div>
                   <button className="delete-button" onClick={() => { if (window.confirm("Supprimer cette session de l'historique ?")) deleteSession(session.id); }}>Supprimer</button>
                 </div>
                 <div className="round-list">

@@ -40,9 +40,9 @@ export function BreathingVisual({ mode, phase = "in", durationMs = 18_000, pause
     >
       <div className={`${styles.square} ${styles.lightSquare}`} aria-hidden="true" />
       <div className={`${styles.fill} ${isRecoveryInhale ? styles.recoveryFillIn : ""} ${isRecoveryOut ? styles.recoveryFillOut : ""}`} aria-hidden="true">
-        <div className={`${styles.label} ${styles.filledLabel}`}><span className={displayText === "IN" ? styles.visible : ""}>{displayText}</span></div>
+        <div className={`${styles.label} ${styles.filledLabel}`}><span className={displayText === "IN" ? styles.visible : ""}>{displayText === "IN" ? "INSPIRE" : displayText === "OUT" ? "EXPIRE" : ""}</span></div>
       </div>
-      <div className={styles.label} aria-hidden="true"><span className={displayText === "OUT" ? styles.visible : ""}>{displayText}</span></div>
+      <div className={styles.label} aria-hidden="true"><span className={displayText === "OUT" ? styles.visible : ""}>{displayText === "OUT" ? "EXPIRE" : displayText === "IN" ? "INSPIRE" : ""}</span></div>
       <div className={styles.layerStack} aria-hidden="true">
         {LAYERS.map((color) => (
           <div
